@@ -40,6 +40,12 @@ function checkLine(text: string): { chars: number; bytes: number } {
   if (chars !== 1) {
     abort(`the line must hold exactly one emoji, got ${chars} characters`);
   }
+  // The single character must actually be an emoji, not a letter or digit:
+  // Extended_Pictographic covers the pictographic symbols Unicode counts
+  // as emoji, so a stray "a" or "1" is rejected instead of being entered.
+  if (!/\p{Extended_Pictographic}/u.test(text)) {
+    abort("the single character is not an emoji");
+  }
   const bytes = Buffer.byteLength(text, "utf8");
   return { chars, bytes };
 }
